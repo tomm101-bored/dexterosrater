@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dexter: Original Sin Episode Rating Checker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Use Inter font family */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom styling for the blood-red accents */
+        .blood-red {
+            color: #8A0303;
+        }
+        .focus\:ring-blood-red:focus {
+            --tw-ring-color: #8A0303;
+        }
+        /* Style for disabled select dropdown */
+        select:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-lg bg-gray-800 rounded-2xl shadow-2xl p-8 border border-gray-700">
+        
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold mb-2">Dexter: Original Sin Episode Rating Checker</h1>
+            <p class="text-gray-400">Select a season, then an episode, to see its IMDb rating.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
+            <div class="w-full sm:w-1/3">
+                <label for="seasonSelect" class="block mb-2 text-sm font-medium text-gray-300">Season</label>
+                <select id="seasonSelect" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blood-red transition">
+                    <option value="" selected disabled>Choose...</option>
+                </select>
+            </div>
+            
+            <div class="w-full sm:w-2/3">
+                <label for="episodeSelect" class="block mb-2 text-sm font-medium text-gray-300">Episode</label>
+                <select id="episodeSelect" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blood-red transition" disabled>
+                     <option value="" selected disabled>Choose a season first...</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="result" class="mt-6 p-4 bg-gray-700 rounded-lg text-lg text-center font-mono hidden min-h-[5rem] flex items-center justify-center transition-all duration-300">
+            </div>
+
+    </div>
+
+    <script>
+        // Data for Dexter: Original Sin episodes with your custom ratings.
+        const seasonsData = [
+            { season: 1, episodes: [
+                { title: "Episode 1", rating: "8.2" },
+                { title: "Episode 2", rating: "7.8" },
+                { title: "Episode 3", rating: "8.3" },
+                { title: "Episode 4", rating: "8.0" },
+                { title: "Episode 5", rating: "8.1" },
+                { title: "Episode 6", rating: "8.2" },
+                { title: "Episode 7", rating: "8.6" },
+                { title: "Episode 8", rating: "8.9" },
+                { title: "Episode 9", rating: "8.9" },
+                { title: "Episode 10", rating: "9.0" }
+            ]}
+        ];
+
+        // Get references to the DOM elements
+        const seasonSelect = document.getElementById('seasonSelect');
+        const episodeSelect = document.getElementById('episodeSelect');
+        const resultDiv = document.getElementById('result');
+
+        // Function to populate the season dropdown on page load
+        function populateSeasons() {
+            seasonsData.forEach(season => {
+                const option = document.createElement('option');
+                option.value = season.season;
+                option.textContent = `Season ${season.season}`;
+                seasonSelect.appendChild(option);
+            });
+        }
+
+        // Function to populate the episode dropdown when a season is selected
+        function populateEpisodes() {
+            const selectedSeason = parseInt(seasonSelect.value);
+            const seasonData = seasonsData.find(s => s.season === selectedSeason);
+
+            // Clear previous episode options
+            episodeSelect.innerHTML = '<option value="" selected disabled>Choose an episode...</option>';
+            // Hide previous result
+            resultDiv.classList.add('hidden');
+
+            if (seasonData) {
+                // Enable episode dropdown and populate it
+                episodeSelect.disabled = false;
+                seasonData.episodes.forEach((episode, index) => {
+                    const option = document.createElement('option');
+                    // We use the index as value for easy lookup
+                    option.value = index; 
+                    option.textContent = `E${index + 1}: ${episode.title}`;
+                    episodeSelect.appendChild(option);
+                });
+            } else {
+                episodeSelect.disabled = true;
+            }
+        }
+
+        // Function to display the rating when an episode is selected
+        function displayRating() {
+            const seasonValue = parseInt(seasonSelect.value);
+            const episodeIndex = parseInt(episodeSelect.value);
+
+            // Check if both values are valid numbers
+            if (isNaN(seasonValue) || isNaN(episodeIndex)) {
+                resultDiv.classList.add('hidden');
+                return;
+            }
+
+            // Find the rating
+            const rating = seasonsData[seasonValue - 1].episodes[episodeIndex].rating;
+            
+            // Display the rating
+            resultDiv.innerHTML = `IMDb Rating: <span class="font-bold text-2xl ml-2 text-green-400">${rating}</span>`;
+            resultDiv.classList.remove('hidden');
+        }
+
+        // --- Event Listeners ---
+
+        // Populate seasons when the page loads
+        document.addEventListener('DOMContentLoaded', populateSeasons);
+        
+        // When a season is selected, populate the episodes
+        seasonSelect.addEventListener('change', populateEpisodes);
+
+        // When an episode is selected, display its rating
+        episodeSelect.addEventListener('change', displayRating);
+    </script>
+</body>
+</html>
